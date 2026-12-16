@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=OIcingaX
+GenericName=Offline Icinga / Nagios Monitoring Config Auditor
+Comment=Offline monitoring-stack config auditor — Icinga 2 & Web 2, Nagios Core, NRPE, NSClient++; API/auth/TLS, command injection, resource secrets, perms; CWE/ATT&CK, A–F grade & SARIF
+Exec=x-terminal-emulator -e bash -c "OIcingaX; echo; read -n1 -r -p 'Press any key to close...'"
+Icon=/usr/share/icons/Owl.png
+Terminal=false
+Categories=OScan;
+Keywords=OIcingaX;owlsec;icinga;nagios;nrpe;nsclient;monitoring;audit;
+StartupNotify=true

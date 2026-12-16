@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# OIcingaX runtime config / output (written under ~/OIcingaX)
+/OIcingaX/
+
+# compiled binary
+OIcingaX
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store

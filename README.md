@@ -1,91 +1,102 @@
-# 🦉 OIcingaX
+<h1 align="center">🦉 OIcingaX</h1>
+
+<p align="center"><b>Offline Icinga / Nagios Monitoring-Stack Configuration Auditor</b><br/>
+Icinga 2 · Icinga Web 2 · Nagios Core · NRPE · NSClient++ · API/auth · TLS · command injection</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Linux-0a0c10?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Category-OScan-blue?style=flat-square"/>
-  <img src="https://img.shields.io/badge/License-Source_by_2027-red?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Part%20of-OwlSec%20Toolkit-7b5ea7?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Version-1.0.0-cyan?style=flat-square"/>
+  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Category-OScan-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/License-GPL--3.0-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Python-3.8%2B-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Version-1.0-0a0a0a?style=flat-square&labelColor=b30000"/>
 </p>
 
-> **OIcingaX** — Monitoring Configuration Hardening Auditor
+<p align="center">
+  <a href="https://github.com/owlsecx/OIcingaX/releases/tag/v1.0"><b>⬇️ Download v1.0</b></a> ·
+  <a href="https://owlsec.org"><b>owlsec.org</b></a>
+</p>
 
 ---
 
-> ⚠️ **AUTHORISED USE ONLY** — Use only on systems you own or have explicit written permission to test. Unauthorised use is illegal.
-
----
+> ⚠️ **AUTHORISED SECURITY TESTING USE ONLY.** Audit only monitoring systems you
+> own or are explicitly permitted to assess.
 
 ## 📌 Overview
 
-OIcingaX — Monitoring Configuration Hardening Auditor. It provides stdlib Icinga 2 DSL / INI / Nagios cfg / htpasswd parsers. Built-in demo/self-test paths and severity gates help validate detections without touching production when those flags are used.
+> 🔓 Fully open source (GNU GPL-3.0) · pure Python standard library · no runtime dependencies.
 
----
+OIcingaX audits a monitoring stack from its configuration on disk, strictly
+read-only. It parses and checks Icinga 2 (a DSL subset) and Icinga Web 2, Nagios
+Core (`nagios.cfg`, `cgi.cfg`, `resource.cfg`, `htpasswd`), NRPE (`nrpe.cfg` with
+`include` / `include_dir`) and NSClient++ (`nsclient.ini`). For each it builds a
+per-target bundle and checks API / command exposure, authentication (htpasswd
+strength, anonymous / disabled auth), TLS, `allowed_hosts` / bind address,
+command injection via arguments (`dont_blame_nrpe`, `$ARG$`), resource-file
+secrets and file permissions. Findings map to a CWE and a MITRE ATT&CK technique,
+are scored into an A–F grade, and export as TXT / Markdown / JSON / CSV / SARIF,
+with hardened templates included.
+
+## 💭 Why I built this
+
+Monitoring agents are a soft underbelly: NRPE with `dont_blame_nrpe` and
+`$ARG$` is remote code execution, an Icinga API that accepts commands is a
+foothold, and `cgi.cfg` with auth disabled hands over the web UI. Each component
+has its own config language, so I wanted one offline tool that speaks all of
+them, catches the RCE-grade settings, and produces a benchmarked report plus the
+hardened config.
 
 ## ✨ Features
 
-- Stdlib Icinga 2 DSL / INI / Nagios cfg / htpasswd parsers
-- Icinga 2 — ApiListener accept_config / accept_commands, ticket_salt, bind_host, TLS protocolmin / cipher_list, ApiUser passwords & '*' permissions, zones / endpoints, IDO / IcingaDB / writer TLS & passwords, constants.co
-- Icinga Web 2 — resources / authentication / roles
-- Nagios Core — external commands, command pipe perms, cgi.cfg authorized_for_* = *, default_user_name, htpasswd
-- NRPE — dont_blame_nrpe, bash substitution, allowed_hosts, SSL / ADH, nrpe_user root, command[] args & plugin perms
-- NSClient++ — allowed hosts, arguments, nasty chars, TLS
+- **Icinga 2** (DSL subset) — ApiListener `accept_config` / `accept_commands`, bind
+- **Icinga Web 2** — auth, DB resource secrets, TLS
+- **Nagios Core** — `nagios.cfg` / `cgi.cfg` / `resource.cfg` / `htpasswd`,
+  external commands, authentication
+- **NRPE** — `allowed_hosts`, `dont_blame_nrpe`, `$ARG$` injection, SSL/TLS, includes
+- **NSClient++** — `nsclient.ini` listeners, password, allowed hosts
+- **Parsers** — Icinga 2 DSL, INI, Nagios `key=value`, htpasswd
+- Per-target **bundle** model, generic **permission / ownership** checks
+- **Framework mapping** — CWE + MITRE ATT&CK, A–F grade
+- `--root`-aware, symlink-safe discovery
+- **Exports** — TXT / Markdown / JSON / CSV / SARIF, `--fail-on` CI gate
+- **Hardened templates** (`--template`), rule catalogue (`--list-rules` / `--explain`)
+- **Self-test** (`--demo`), interactive TUI and a full non-interactive CLI
 
----
+## 📥 Install
 
-## ⚙️ Requirements
-
-- **Linux**
-- **No Python installation needed** — runs as a standalone executable
-
----
+```bash
+git clone https://github.com/owlsecx/OIcingaX.git
+cd OIcingaX
+pip install .          # installs the `OIcingaX` command
+# or: python3 -m oicingax
+```
 
 ## 🚀 Usage
 
 ```bash
-./OIcingaX                                     # interactive menu
-./OIcingaX --scan -r /path/to/root
-./OIcingaX --demo
-./OIcingaX --help
+OIcingaX                                         # interactive menu
+OIcingaX --demo                                  # insecure sample stack
+OIcingaX --nrpe /etc/nagios/nrpe.cfg             # audit an NRPE config
+OIcingaX --icinga /etc/icinga2/icinga2.conf      # audit Icinga 2
+OIcingaX --nagios /etc/nagios/nagios.cfg         # audit Nagios Core
+OIcingaX --root ./rootfs --scan --format sarif -o out.sarif --fail-on high
+OIcingaX --template | --explain OIX-001 | --list-rules | --version
 ```
 
----
+## 🗂️ Project layout
+
+A Python package (`oicingax/`): `identity_constants`, `colour_design_system`,
+`banner`, `ui_primitives`, `config`, `finding_model`, `rule_catalogue`,
+`knowledge_base`, `path_helpers`, `parsers`, `bundle`, `perm_checks`, the product
+auditors (`icinga2`, `icingaweb2`, `nagios_core`, `nrpe`, `nsclient`),
+`discovery`, `audit_helpers`, `scoring`, `rendering`, `exports`, `save_clipboard`,
+`hardened_templates`, `demo_selftest`, `interactive_modules`, `main_menu`,
+`cli_non_interactive_mode` and `entry_point`.
 
 ## 📦 Part of OwlSec Toolkit
 
-This tool is part of the **OwlSec** suite — a collection of 275+ security and privacy tools.
-
-🔗 [owlsec.org](https://owlsec.org)
-
----
+275+ original security and privacy tools — [owlsec.org](https://owlsec.org).
 
 ## ©️ License
 
-© 2026 Owlsec LLC. All rights reserved — source will be published by 1 January 2027.
-
-*Tools are distributed as pre-built executables until their source is published, by 1 January 2027 at the latest.*
-
----
-
-## 🔍 Verification & Transparency
-
-This tool is a pre-built executable until its source is published. These files let you see exactly what is inside it,
-without the source:
-
-- [`SBOM.cdx.json`](SBOM.cdx.json) — CycloneDX inventory: SHA-256 of this
-  binary, bundled CPython version, and every bundled library with its exact
-  version and license. Feed it to Grype, Trivy or Dependency-Track to audit
-  our dependencies for CVEs yourself.
-- [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) — the full license text
-  of every third-party component, extracted from this binary.
-
-**No telemetry, no analytics, no licence check-in.** This tool does not phone
-home. Verify that claim yourself:
-
-```bash
-sudo strace -f -e trace=network ./OIcingaX --help   # watch every network call
-firejail --net=none ./OIcingaX --help               # deny the network entirely
-```
-
-Release signing, GPL compliance and vulnerability reporting:
-[**TRUST.md**](https://github.com/owlsecx/owl-os/blob/main/TRUST.md)
+© 2026 Khaled.s.Haddad / Owlsec LLC — [GNU GPL-3.0](LICENSE).

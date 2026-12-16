@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "oicingax"
+version = "1.0"
+description = "Offline Icinga / Nagios monitoring-stack configuration auditor — Icinga 2 (DSL subset) & Icinga Web 2, Nagios Core (nagios.cfg/cgi.cfg/resource.cfg/htpasswd), NRPE and NSClient++; checks API/command exposure, authentication, TLS, allowed_hosts, command injection and secrets with CWE/ATT&CK, A–F grade and SARIF export"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "GPL-3.0" }
+authors = [{ name = "khaled.s.haddad" }]
+keywords = ["icinga", "nagios", "nrpe", "nsclient", "monitoring", "audit", "sarif", "owlsec"]
+classifiers = [
+    "Environment :: Console",
+    "Intended Audience :: Information Technology",
+    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Security",
+    "Topic :: System :: Monitoring",
+]
+
+[project.urls]
+Homepage = "https://owlsec.org"
+
+[project.scripts]
+OIcingaX = "oicingax.entry_point:main"
+
+[tool.setuptools]
+packages = ["oicingax"]
